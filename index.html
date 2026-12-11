@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#236B55" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="照護聯絡簿" />
+  <!-- 溫暖森綠居家照護圖示（零外部圖檔依賴） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%23236B55'/%3E%3Cpath d='M36 30h44c9 0 16 7 16 16v50H44c-4.4 0-8 3.6-8 8V30z' fill='%23FAF8F5'/%3E%3Cpath d='M36 96c0-4.4 3.6-8 8-8h52v8H44c-4.4 0-8 0-8 0z' fill='%23D6EBE2'/%3E%3Cpath d='M65 49c-3.5-4.2-10-3.4-12.2 1.2-2.1 4.4.4 9.9 12.2 17.8 11.8-7.9 14.3-13.4 12.2-17.8-2.2-4.6-8.7-5.4-12.2-1.2z' fill='%23D4743B'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%23236B55'/%3E%3Cpath d='M36 30h44c9 0 16 7 16 16v50H44c-4.4 0-8 3.6-8 8V30z' fill='%23FAF8F5'/%3E%3Cpath d='M36 96c0-4.4 3.6-8 8-8h52v8H44c-4.4 0-8 0-8 0z' fill='%23D6EBE2'/%3E%3Cpath d='M65 49c-3.5-4.2-10-3.4-12.2 1.2-2.1 4.4.4 9.9 12.2 17.8 11.8-7.9 14.3-13.4 12.2-17.8-2.2-4.6-8.7-5.4-12.2-1.2z' fill='%23D4743B'/%3E%3C/svg%3E" />
+  <title>智慧照護居家聯絡簿</title>
+
+  <style>
+    /* =====================================================================
+       面向使用者的溫暖居家照護設計系統（溫潤紙感 × 安心森綠 × 零外部 CDN）
+       ===================================================================== */
+    :root {
+      --bg: #F6F3EC;
+      --bg-warm: #EFECE3;
+      --surface: #FFFFFF;
+      --surface-soft: #FBF9F5;
+
+      --brand: #236B55;
+      --brand-dark: #1A5241;
+      --brand-deep: #143F32;
+      --brand-soft: #EBF5F1;
+      --brand-border: #C2DFD3;
+
+      --accent: #D4743B;
+      --accent-soft: #FDF3EC;
+      --accent-border: #F2CEB5;
+
+      --ink: #1F2A25;
+      --ink-muted: #526059;
+      --ink-light: #7A8881;
+      --border: #E6E0D4;
+      --border-strong: #D6CEBF;
+
+      --ok: #1F724B;
+      --ok-soft: #ECF8F1;
+      --ok-border: #B8E3CC;
+
+      --warn: #B25E12;
+      --warn-soft: #FEF7EB;
+      --warn-border: #F5D29A;
+
+      --danger: #C53030;
+      --danger-dark: #9B2222;
+      --danger-soft: #FFF1F1;
+      --danger-border: #F5B8B8;
+
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-xs: 0 2px 6px rgba(31, 42, 37, 0.04);
+      --shadow-sm: 0 6px 20px rgba(31, 42, 37, 0.06);
+      --shadow-md: 0 14px 36px rgba(31, 42, 37, 0.10);
+      --shadow-lg: 0 22px 48px rgba(31, 42, 37, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 防止 iPhone / LINE 瀏覽器點擊表單自動放大跑版 */
+    input, textarea, select {
+      font-size: 16px !important;
+      font-family: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 細緻進場與錄音動畫 */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(197, 48, 48, 0.28); }
+      50% { box-shadow: 0 0 0 9px rgba(197, 48, 48, 0); }
+    }
+    .pulse-alert { animation: softPulse 2s infinite; }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: #fff;
+      border-radius: 99px;
+      animation: wave 0.7s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+
+    /* 通用元件 */
+    .icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-lg { width: 24px; height: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .card-care {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 18px 20px;
+      box-shadow: var(--shadow-xs);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-care::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--brand);
+    }
+
+    .card-reminder {
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .pill-brand { background: var(--brand-soft); color: var(--brand-dark); border: 1px solid var(--brand-border); }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .pill-accent { background: var(--accent-soft); color: #A65221; border: 1px solid var(--accent-border); }
+    .pill-neutral { background: #F1EFE9; color: var(--ink-muted); border: 1px solid var(--border); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-block { width: 100%; }
+    .btn-brand {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(35, 107, 85, 0.24);
+    }
+    .btn-brand:hover { background: var(--brand-dark); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(212, 116, 59, 0.24);
+    }
+    .btn-accent:hover { background: #BE642F; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ok:hover { background: #185A3B; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-dark); }
+    .btn-ink { background: var(--ink); color: #fff; }
+    .btn-ink:hover { background: #2D3B34; }
+    .btn-soft {
+      background: #F2EFE8;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-soft:hover { background: #EAE5DA; }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(35, 107, 85, 0.12);
+    }
+
+    /* =====================================================================
+       柔和的 App 頂部列（取代工程師風格分頁列）
+       ===================================================================== */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(251, 249, 245, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .app-bar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .app-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(35, 107, 85, 0.22);
+    }
+    .app-brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-brand-sub {
+      font-size: 11px;
+      color: var(--ink-light);
+      line-height: 1.2;
+    }
+    .btn-switcher {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .btn-switcher:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .switcher-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       視角 0：溫馨歡迎首頁 (#view-cover)
+       ===================================================================== */
+    #view-cover {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(212, 116, 59, 0.10), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(35, 107, 85, 0.11), transparent 46%),
+        var(--bg);
+      padding: calc(28px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .welcome-shell {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .welcome-hero {
+      text-align: center;
+      padding: 10px 8px 4px;
+    }
+    .welcome-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--brand) 0%, var(--brand-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(35, 107, 85, 0.25);
+    }
+    .welcome-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      box-shadow: var(--shadow-xs);
+    }
+    .welcome-title {
+      margin: 12px 0 8px;
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .welcome-sub {
+      margin: 0 auto;
+      max-width: 420px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .role-picker-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-light);
+      padding-left: 6px;
+      margin-bottom: -10px;
+    }
+
+    .welcome-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .welcome-role-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .welcome-role-card:hover {
+      border-color: var(--brand);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .welcome-role-card:active { transform: scale(0.99); }
+    .role-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .role-avatar-warm { background: var(--accent-soft); color: var(--accent); }
+    .role-avatar-sage { background: var(--brand-soft); color: var(--brand); }
+    .role-avatar-slate { background: #EEF2F0; color: #364A42; }
+
+    .welcome-role-info { flex: 1; min-width: 0; }
+    .welcome-role-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .welcome-role-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+    .role-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .welcome-values {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .welcome-val-item {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .welcome-footer {
+      text-align: center;
+      margin-top: 4px;
+    }
+    .btn-quiet-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-light);
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-quiet-link:hover {
+      background: rgba(31, 42, 37, 0.06);
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       視角 1：家人與照顧夥伴 (#view-family)
+       ===================================================================== */
+    #view-family {
+      flex: 1;
+      background: var(--bg-warm);
+    }
+    .family-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: calc(100vh - 58px);
+      min-height: calc(100dvh - 58px);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .family-hero {
+      background: linear-gradient(155deg, #236B55 0%, #195342 100%);
+      color: #fff;
+      padding: 18px 18px 20px;
+      border-radius: 0 0 26px 26px;
+      box-shadow: 0 10px 24px rgba(25, 83, 66, 0.16);
+    }
+    .family-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .lang-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 13px;
+    }
+    .lang-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--brand-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .onboard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .onboard-pill.on {
+      background: #FCE6D6;
+      color: #8A3F13;
+      border-color: #F6C3A0;
+    }
+
+    .family-body {
+      flex: 1;
+      padding: 16px 15px calc(96px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .status-card {
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .status-card-ok {
+      background: var(--ok-soft);
+      border: 1.5px solid var(--ok-border);
+      color: #164E35;
+    }
+    .status-card-danger {
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger);
+      color: var(--danger-dark);
+    }
+
+    .world-segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #E8E3D8;
+      padding: 4px;
+      border-radius: 15px;
+    }
+    .world-btn {
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .world-btn.active {
+      background: #fff;
+      color: var(--brand-dark);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .care-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .care-points {
+      margin: 12px 0 0;
+      padding-left: 19px;
+      font-size: 15px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .care-points li { margin-bottom: 7px; }
+
+    .checkin-box {
+      margin-top: 14px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .checkin-opt {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      margin-top: 8px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.14s;
+    }
+    .checkin-opt:hover {
+      border-color: var(--accent);
+      background: #FFFBF7;
+    }
+
+    .drawer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .drawer-card summary {
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-card summary::-webkit-details-marker { display: none; }
+
+    /* 案家端底部固定操作列 */
+    .family-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 35;
+      background: rgba(251, 249, 245, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 15px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    /* =====================================================================
+       視角 2：到宅照護人員 (#view-staff)
+       ===================================================================== */
+    #view-staff {
+      flex: 1;
+      padding: 16px 15px calc(36px + env(safe-area-inset-bottom));
+    }
+    .staff-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .case-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .member-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .member-tabs::-webkit-scrollbar { display: none; }
+
+    .member-chip {
+      position: relative;
+      flex: 0 0 auto;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      transition: all 0.15s;
+      min-width: 132px;
+    }
+    .member-chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(35, 107, 85, 0.22);
+    }
+    .member-chip-name { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .member-chip-role { font-size: 11px; opacity: 0.82; margin-top: 2px; }
+    .chip-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .cw-hero-card {
+      background: linear-gradient(145deg, #236B55 0%, #1A5241 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 24px rgba(35, 107, 85, 0.18);
+    }
+    .cw-primary-rule {
+      background: #EBF5F1;
+      border: 1.5px solid #B7DACB;
+      border-radius: 18px;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .cw-sub-rule {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       視角 3：機構督導總覽 (#view-admin)
+       ===================================================================== */
+    #view-admin {
+      flex: 1;
+      padding: 18px 15px calc(40px + env(safe-area-inset-bottom));
+    }
+    .admin-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .admin-hero {
+      background: linear-gradient(140deg, #1E5947 0%, #2C7760 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(30, 89, 71, 0.18);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-label { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+    .kpi-value { font-size: 30px; font-weight: 800; color: var(--ink); margin: 6px 0 4px; line-height: 1.2; }
+    .kpi-desc { font-size: 12px; color: var(--ink-light); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 660px;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #F1EDE5;
+      vertical-align: top;
+    }
+
+    /* =====================================================================
+       彈窗 Bottom Sheet 與 Toast
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(24, 33, 29, 0.48);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      border-radius: 26px 26px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 24px; }
+    }
+    .modal-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ECE7DC;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      gap: 10px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .cat-tile {
+      padding: 13px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .cat-tile.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .cat-tile.selected-fall {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger-dark);
+    }
+
+    .switcher-option {
+      width: 100%;
+      text-align: left;
+      padding: 14px 15px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.14s;
+    }
+    .switcher-option.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .share-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .btn-copy-pill {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: calc(100% - 30px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #1F2A25;
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid #6ED0AE;
+      animation: fadeUp 0.22s ease-out;
+    }
+    .toast.danger { background: #8E1F1F; border-left-color: #FCA5A5; }
+    .toast.warn { background: #7D4411; border-left-color: #FCD34D; }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       自然俐落的 App 頂部列（進入任一角色後顯示）
+       ===================================================================== -->
+  <header id="app-topbar" class="app-bar hidden">
+    <div class="app-bar-inner">
+      <button type="button" class="app-brand" onclick="navigateView('cover')" aria-label="返回首頁">
+        <span class="app-brand-mark">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M9.5 9.5c.8-1 2.4-.8 2.9.3.5-1.1 2.1-1.3 2.9-.3.8 1 .3 2.7-2.9 4.7-3.2-2-3.7-3.7-2.9-4.7z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </span>
+        <span style="text-align:left;min-width:0;">
+          <div id="topbar-title" class="app-brand-title">智慧照護居家聯絡簿</div>
+          <div id="topbar-sub" class="app-brand-sub">王伯伯的家</div>
+        </span>
+      </button>
+
+      <button type="button" class="btn-switcher" onclick="openModal('modal-switcher')">
+        <span id="switcher-alert-dot" class="switcher-dot hidden"></span>
+        <span id="topbar-role-label">切換身分</span>
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       視角 0：溫馨歡迎與身分進入頁 (#view-cover)
+       ===================================================================== -->
+  <section id="view-cover">
+    <div class="welcome-shell fade-up">
+      <div class="welcome-hero">
+        <div class="welcome-emblem">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M9.3 9.2c.9-1.1 2.6-.9 3.1.3.5-1.2 2.2-1.4 3.1-.3.9 1.1.3 2.9-3.1 5-3.4-2.1-4-3.9-3.1-5z" fill="#F8C8A6" stroke="none"></path>
+          </svg>
+        </div>
+        <div class="welcome-kicker">王伯伯的專屬居家照護本</div>
+        <h1 class="welcome-title">智慧照護居家聯絡簿</h1>
+        <p class="welcome-sub">
+          讓家人、外籍看護、居服員與治療師每天翻開同一頁，照顧更安心、溝通不重來。
+        </p>
+      </div>
+
+      <div class="role-picker-label">請選擇您的身分進入</div>
+      <div class="welcome-cards">
+        <button type="button" class="welcome-role-card" onclick="navigateView('family')">
+          <div class="role-avatar role-avatar-warm">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+              <path d="M9 21v-6h6v6"></path>
+            </svg>
+          </div>
+          <div class="welcome-role-info">
+            <div class="welcome-role-title">家人與照顧夥伴</div>
+            <div class="welcome-role-desc">查看每日照顧重點、記錄家庭事項、隨時留話給團隊（支援中文 / 印尼文 / 越南文）</div>
+          </div>
+          <span class="role-arrow">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
+        </button>
+
+        <button type="button" class="welcome-role-card" onclick="navigateView('staff')">
+          <div class="role-avatar role-avatar-sage">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path>
+              <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path>
+              <circle cx="20" cy="10" r="2"></circle>
+            </svg>
+          </div>
+          <div class="welcome-role-info">
+            <div class="welcome-role-title">到宅照護人員</div>
+            <div class="welcome-role-desc">居服員快速查看今日重點與 5 秒語音交班；護理師與治療師即時更新照護標準</div>
+          </div>
+          <span class="role-arrow">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
+        </button>
+
+        <button type="button" class="welcome-role-card" onclick="navigateView('admin')">
+          <div class="role-avatar role-avatar-slate">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+            </svg>
+          </div>
+          <div class="welcome-role-info">
+            <div class="welcome-role-title">機構督導總覽</div>
+            <div class="welcome-role-desc">掌握服務案家安全狀態、現場實作確認紀錄與團隊照護品質</div>
+          </div>
+          <span class="role-arrow">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="welcome-values">
+        <div class="welcome-val-item">唯一最新版<br>不怕講不同</div>
+        <div class="welcome-val-item">治療師把關<br>更新才同步</div>
+        <div class="welcome-val-item">多語系直覺<br>看護也好懂</div>
+      </div>
+
+      <div class="welcome-footer">
+        <button type="button" class="btn-quiet-link" onclick="openModal('modal-share')">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          分享各角色專屬入口
+        </button>
+        <span style="color:var(--border-strong);">·</span>
+        <button type="button" class="btn-quiet-link" onclick="openModal('modal-reset')">
+          恢復初始範例
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       視角 1：家人與照顧夥伴 (#view-family)
+       ===================================================================== -->
+  <main id="view-family" class="hidden">
+    <div class="family-shell">
+      <div class="family-hero">
+        <div class="family-hero-top">
+          <div>
+            <div id="fam-title" style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">王伯伯的照護聯絡簿</div>
+            <div id="fam-subtitle" style="font-size:13px;opacity:0.88;margin-top:2px;">每天照著這本做，安心又清楚</div>
+          </div>
+          <button type="button" id="btn-onboarding" class="onboard-pill" onclick="toggleOnboarding()"></button>
+        </div>
+
+        <div class="lang-segment" role="group" aria-label="語言切換">
+          <button type="button" id="lang-zh-TW" class="lang-btn" onclick="setLang('zh-TW')">繁體中文</button>
+          <button type="button" id="lang-id" class="lang-btn" onclick="setLang('id')">Indonesia</button>
+          <button type="button" id="lang-vi" class="lang-btn" onclick="setLang('vi')">Tiếng Việt</button>
+        </div>
+      </div>
+
+      <div class="family-body">
+        <!-- 新成員導覽進度條 -->
+        <div id="fam-onboard-box" class="card hidden" style="background:var(--accent-soft);border-color:var(--accent-border);padding:14px 16px;">
+          <div id="fam-onboard-text" style="font-size:13px;font-weight:700;color:#8A3F13;"></div>
+          <div style="height:8px;background:#F6DFCF;border-radius:99px;overflow:hidden;margin-top:9px;">
+            <div id="fam-onboard-bar" style="height:100%;background:var(--accent);border-radius:99px;transition:width 0.3s;"></div>
+          </div>
+        </div>
+
+        <!-- 跌倒緊急通知橫幅 -->
+        <div id="fam-fall-alert" class="status-card status-card-danger pulse-alert hidden">
+          <svg class="icon-lg" style="color:var(--danger);margin-top:1px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <div style="flex:1;">
+            <div id="fam-fall-title" style="font-size:15px;font-weight:800;"></div>
+            <div id="fam-fall-119" style="margin-top:7px;padding:9px 11px;border-radius:11px;background:#FDE0E0;color:#841A1A;font-size:13px;font-weight:800;"></div>
+          </div>
+        </div>
+
+        <!-- 團隊同步狀態卡片（含最近訪視時間） -->
+        <div id="fam-consensus-banner" class="status-card status-card-ok">
+          <span id="fam-status-icon" style="margin-top:1px;"></span>
+          <div style="flex:1;">
+            <div id="fam-status-main" style="font-size:15px;font-weight:800;line-height:1.4;"></div>
+            <div id="fam-obs-bar" style="font-size:12px;opacity:0.85;margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- 照護說明書 / 家庭記事本 分頁 -->
+        <div class="world-segment">
+          <button type="button" id="tab-world-care" class="world-btn active" onclick="setFamilyWorld('care')"></button>
+          <button type="button" id="tab-world-notice" class="world-btn" onclick="setFamilyWorld('notice')"></button>
+        </div>
+
+        <!-- 分頁 A：照護說明書（零管理術語） -->
+        <div id="family-world-care" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="family-core-cards" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+          <details id="family-extra-drawer" class="drawer-card">
+            <summary>
+              <span id="family-extra-title"></span>
+              <svg class="icon-sm" style="color:var(--ink-light);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div id="family-extra-body" style="padding:4px 16px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;padding-top:12px;"></div>
+          </details>
+
+          <details id="family-disabled-drawer" class="drawer-card" style="background:var(--surface-soft);">
+            <summary style="color:var(--ink-muted);font-size:13px;">
+              <span id="family-disabled-title"></span>
+              <svg class="icon-sm" style="color:var(--ink-light);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div id="family-disabled-body" style="padding:0 16px 15px;font-size:13px;color:var(--ink-muted);line-height:1.65;"></div>
+          </details>
+        </div>
+
+        <!-- 分頁 B：家庭記事本 -->
+        <div id="family-world-notice" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="fam-archive-note" style="padding:11px 14px;border-radius:14px;background:#EFECE3;color:var(--ink-muted);font-size:12px;font-weight:600;"></div>
+
+          <form class="card" onsubmit="submitNotice(event)" style="display:flex;flex-direction:column;gap:10px;">
+            <div id="fam-notice-form-title" style="font-size:15px;font-weight:800;color:var(--ink);"></div>
+            <select id="notice-category" class="form-control" onchange="onNoticeCatChange()">
+              <option value="visit">回診安排</option>
+              <option value="accompany">陪診接送</option>
+              <option value="supply">照護物資</option>
+              <option value="other">其他照顧事項</option>
+            </select>
+            <div id="notice-other-hint" class="hidden" style="padding:10px 12px;border-radius:11px;background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--warn);font-size:12px;font-weight:600;">
+              提醒：請記錄與照顧安排直接相關的事項（如輔具維修、安裝扶手），上限 60 字。
+            </div>
+            <textarea id="notice-input" class="form-control" rows="2" maxlength="120" oninput="updateNoticeCounter()" placeholder="寫下需要家人互相配合的照顧事項..."></textarea>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span id="notice-counter" style="font-size:12px;color:var(--ink-light);"></span>
+              <button type="submit" id="btn-submit-notice" class="btn btn-brand" style="min-height:42px;padding:8px 18px;font-size:14px;">發布記事</button>
+            </div>
+          </form>
+
+          <div id="family-notice-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- 底部固定操作按鈕 -->
+      <div class="family-bottom-bar">
+        <button type="button" id="btn-open-report" class="btn btn-brand btn-block" onclick="openReportModal()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          <span id="btn-open-report-text">留話給照護團隊</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       視角 2：到宅照護人員 (#view-staff)
+       ===================================================================== -->
+  <main id="view-staff" class="hidden">
+    <div class="staff-shell fade-up">
+      <div class="case-strip">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill pill-brand" style="font-size:13px;padding:5px 12px;">王伯伯家・#0892</span>
+          <span id="staff-status-pill" class="pill pill-ok"></span>
+        </div>
+        <button type="button" class="btn btn-soft" style="min-height:38px;padding:6px 12px;font-size:13px;border-radius:11px;" onclick="openStaffSettings()">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
+          入口與權限
+        </button>
+      </div>
+
+      <!-- 團隊成員切換（自然職稱，去工程代號感） -->
+      <div class="member-tabs" role="tablist" aria-label="照護團隊身分">
+        <button type="button" id="role-cw" class="member-chip" onclick="setStaffRole('cw')">
+          <div class="member-chip-name">林小姐</div>
+          <div class="member-chip-role">居服員・到宅服務</div>
+        </button>
+        <button type="button" id="role-st" class="member-chip" onclick="setStaffRole('st')">
+          <div class="member-chip-name">陳○○</div>
+          <div class="member-chip-role">語言治療師</div>
+        </button>
+        <button type="button" id="role-rn" class="member-chip" onclick="setStaffRole('rn')">
+          <div class="member-chip-name">
+            王○○
+            <span id="rn-count-badge" class="chip-count hidden"></span>
+          </div>
+          <div class="member-chip-role">居家護理師</div>
+        </button>
+        <button type="button" id="role-pt" class="member-chip" onclick="setStaffRole('pt')">
+          <div class="member-chip-name">
+            林○○
+            <span id="pt-warn-dot" class="hidden" style="width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>
+          </div>
+          <div class="member-chip-role">物理治療師</div>
+        </button>
+      </div>
+
+      <div id="staff-content" class="fade-up" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       視角 3：機構督導總覽 (#view-admin)
+       ===================================================================== -->
+  <main id="view-admin" class="hidden">
+    <div class="admin-shell fade-up">
+      <div class="admin-hero">
+        <div style="font-size:12px;font-weight:700;opacity:0.86;">機構督導・照護品質總覽</div>
+        <h1 style="margin:6px 0;font-size:clamp(20px,3.6vw,26px);font-weight:800;line-height:1.3;">
+          確保每個家庭與服務團隊，都在同一份照護標準上
+        </h1>
+        <p style="margin:0;font-size:13px;opacity:0.9;">
+          即時掌握各案家安全狀態、現場實作落實度與專業檢視週期
+        </p>
+      </div>
+
+      <div id="admin-kpi-grid" class="kpi-grid"></div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:18px 20px;border-bottom:1px solid var(--border);">
+          <h2 style="margin:0;font-size:16px;font-weight:800;">服務案家即時狀態</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--ink-light);">王伯伯家與案家端、工作人員端所有操作即時同步</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>服務案家</th>
+                <th>目前安全狀態</th>
+                <th>認知確認 / 現場抽查</th>
+                <th>專業檢視週期</th>
+                <th>本月互動紀錄</th>
+              </tr>
+            </thead>
+            <tbody id="admin-household-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:18px 20px;border-bottom:1px solid var(--border);">
+          <h2 style="margin:0;font-size:16px;font-weight:800;">三個月服務成效觀察目標</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--ink-light);">以導入前後實際紀錄對照，客觀追蹤現場省時與安全改善</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>觀察重點</th>
+                <th>導入前現況紀錄</th>
+                <th>三個月預期目標</th>
+                <th>追蹤方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>居服員日常使用率</strong></td>
+                <td>紀錄現行翻群組與口頭確認頻率</td>
+                <td><span class="pill pill-warn">目標：第 14 天每日查閱 ≥ 70%</span></td>
+                <td>進門開啟與語音交班時間</td>
+              </tr>
+              <tr>
+                <td><strong>外籍看護實作落實度</strong></td>
+                <td>紀錄現行口頭衛教後之實作抽查基準</td>
+                <td><span class="pill pill-warn">目標：現場實作正確率 ≥ 85%</span></td>
+                <td>護理師與治療師現場確認紀錄</td>
+              </tr>
+              <tr>
+                <td><strong>照顧說法不一客訴</strong></td>
+                <td>整理過去三個月督導客訴案件數</td>
+                <td><span class="pill pill-warn">目標：客訴件數下降 ≥ 50%</span></td>
+                <td>督導月度服務統計</td>
+              </tr>
+              <tr>
+                <td><strong>護理師訊息處理負擔</strong></td>
+                <td>評估現行群組訊息分類與回覆耗時</td>
+                <td><span class="pill pill-warn">目標：日常觀察自動歸檔 ≥ 40%</span></td>
+                <td>案家留話分類統計</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="drawer-card">
+        <summary>
+          <span>分享各角色專屬入口連結</span>
+          <span style="font-size:12px;color:var(--brand);font-weight:700;">展開複製 ▾</span>
+        </summary>
+        <div id="admin-url-list" style="padding:14px 16px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:9px;"></div>
+      </details>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       彈窗 0：溫和的身分切換 Bottom Sheet
+       ===================================================================== -->
+  <div id="modal-switcher" class="modal-backdrop hidden" onclick="backdropClose(event, 'modal-switcher')">
+    <div class="modal-sheet fade-up">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0;font-size:17px;font-weight:800;">切換使用身分</h3>
+          <div style="font-size:12px;color:var(--ink-light);margin-top:2px;">各角色畫面會即時同步最新照護紀錄</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-switcher')">✕</button>
+      </div>
+      <div class="modal-body">
+        <button type="button" id="sw-family" class="switcher-option" onclick="switchFromSheet('family')">
+          <div>
+            <div style="font-size:15px;font-weight:800;">家人與照顧夥伴</div>
+            <div style="font-size:12px;color:var(--ink-muted);">照護說明書、多語系切換、家庭記事與留話</div>
+          </div>
+          <span id="sw-dot-family" class="switcher-dot hidden"></span>
+        </button>
+
+        <button type="button" id="sw-staff" class="switcher-option" onclick="switchFromSheet('staff')">
+          <div>
+            <div style="font-size:15px;font-weight:800;">到宅照護人員</div>
+            <div style="font-size:12px;color:var(--ink-muted);">居服員今日重點與語音交班・護理師與治療師協作</div>
+          </div>
+          <span id="sw-badge-staff" class="chip-count hidden"></span>
+        </button>
+
+        <button type="button" id="sw-admin" class="switcher-option" onclick="switchFromSheet('admin')">
+          <div>
+            <div style="font-size:15px;font-weight:800;">機構督導總覽</div>
+            <div style="font-size:12px;color:var(--ink-muted);">服務案家安全狀態與照護品質追蹤</div>
+          </div>
+          <span id="sw-dot-admin" class="switcher-dot hidden"></span>
+        </button>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-quiet-link" onclick="closeModal('modal-switcher');navigateView('cover');">返回歡迎首頁</button>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-quiet-link" onclick="closeModal('modal-switcher');openModal('modal-share');">分享入口連結</button>
+            <button type="button" class="btn-quiet-link" style="color:var(--danger);" onclick="closeModal('modal-switcher');openModal('modal-reset');">恢復初始範例</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       彈窗 1：案家「留話給照護團隊」
+       ===================================================================== -->
+  <div id="modal-report" class="modal-backdrop hidden" onclick="backdropClose(event, 'modal-report')">
+    <div class="modal-sheet fade-up">
+      <div class="modal-header">
+        <div>
+          <h3 id="rep-title" style="margin:0;font-size:17px;font-weight:800;">留話給照護團隊</h3>
+          <div id="rep-sub" style="font-size:12px;color:var(--ink-light);margin-top:2px;">請勾選今天觀察到的狀況，團隊會為您接手確認</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-report')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="rep-cat-grid" class="cat-grid"></div>
+        <textarea id="rep-note" class="form-control" rows="3" placeholder="可簡單補充時間或細節（選填）..."></textarea>
+        <details style="background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:9px 12px;">
+          <summary style="font-size:12px;font-weight:600;color:var(--ink-light);cursor:pointer;">快速帶入常見回報範例</summary>
+          <div style="margin-top:9px;display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn btn-outline" style="min-height:38px;font-size:13px;justify-content:flex-start;color:var(--danger);border-color:var(--danger-border);" onclick="fillReportSample('fall')">跌倒：阿公剛剛在浴室滑倒</button>
+            <button type="button" class="btn btn-outline" style="min-height:38px;font-size:13px;justify-content:flex-start;color:var(--warn);border-color:var(--warn-border);" onclick="fillReportSample('mood')">情緒睡眠：昨晚躁動沒睡、早餐不太想吃</button>
+            <button type="button" class="btn btn-outline" style="min-height:38px;font-size:13px;justify-content:flex-start;color:var(--ok);border-color:var(--ok-border);" onclick="fillReportSample('general')">日常分享：今天胃口普通，精神還不錯</button>
+          </div>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modal-report')">取消</button>
+        <button type="button" id="btn-submit-report" class="btn btn-brand" style="flex:1;" onclick="submitReport()">送出留話</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       彈窗 2：留話送出回執（溫暖人本語氣 + 119 提醒）
+       ===================================================================== -->
+  <div id="modal-receipt" class="modal-backdrop hidden" onclick="backdropClose(event, 'modal-receipt')">
+    <div class="modal-sheet fade-up">
+      <div class="modal-header">
+        <h3 id="receipt-title" style="margin:0;font-size:17px;font-weight:800;"></h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-receipt')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="receipt-body" style="margin:0;font-size:15px;color:var(--ink);line-height:1.6;"></p>
+        <div id="receipt-119" class="hidden" style="padding:13px 14px;border-radius:14px;background:var(--danger-soft);border:1.5px solid var(--danger);color:var(--danger-dark);font-size:14px;font-weight:800;">
+          如有明顯外傷、意識不清、呼吸困難或劇烈疼痛，請立即撥打 119 尋求協助。
+        </div>
+        <div id="receipt-route" class="pill pill-brand" style="border-radius:12px;padding:9px 12px;font-size:13px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-brand btn-block" onclick="closeModal('modal-receipt')">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       彈窗 3：案家入口與權限說明
+       ===================================================================== -->
+  <div id="modal-staff-settings" class="modal-backdrop hidden" onclick="backdropClose(event, 'modal-staff-settings')">
+    <div class="modal-sheet fade-up" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0;font-size:17px;font-weight:800;">案家入口與團隊權限</h3>
+          <div style="font-size:12px;color:var(--ink-light);margin-top:2px;">三層進門備援方式與專業負責範圍</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-staff-settings')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;font-weight:800;color:var(--ink);">1. 到宅開本方式</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <button type="button" id="ent-qr" class="btn btn-outline" style="min-height:42px;font-size:13px;padding:8px;" onclick="setEntry('qr')">冰箱 QR</button>
+          <button type="button" id="ent-line" class="btn btn-outline" style="min-height:42px;font-size:13px;padding:8px;" onclick="setEntry('line')">LINE 選單</button>
+          <button type="button" id="ent-sub" class="btn btn-outline" style="min-height:42px;font-size:13px;padding:8px;" onclick="setEntry('sub')">代班授權</button>
+        </div>
+        <div id="entry-detail" style="padding:13px 14px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border);font-size:13px;line-height:1.55;"></div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--ink);margin-top:4px;">2. 照護團隊分工權限</div>
+        <div class="table-wrap" style="border:1px solid var(--border);border-radius:14px;">
+          <table style="min-width:420px;font-size:12px;">
+            <thead>
+              <tr><th>角色</th><th>負責更新內容</th><th>畫面重點</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>居服員</strong></td><td>語音交班紀錄</td><td>今日照顧重點、5 秒交班</td></tr>
+              <tr><td><strong>語言治療師</strong></td><td>飲食與吞嚥（每 30 天）</td><td>複評提醒與發布新版</td></tr>
+              <tr><td><strong>居家護理師</strong></td><td>管路與用藥（每 14 天）</td><td>家屬觀察覆核與現場抽查</td></tr>
+              <tr><td><strong>物理治療師</strong></td><td>移位與防跌（每 90 天）</td><td>週期檢視與移位抽查</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-brand btn-block" onclick="closeModal('modal-staff-settings')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       彈窗 4：分享各角色專屬入口連結
+       ===================================================================== -->
+  <div id="modal-share" class="modal-backdrop hidden" onclick="backdropClose(event, 'modal-share')">
+    <div class="modal-sheet fade-up" style="max-width:520px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0;font-size:17px;font-weight:800;">分享各角色專屬入口</h3>
+          <div style="font-size:12px;color:var(--ink-light);margin-top:2px;">點選複製即可傳送至 LINE 或製作冰箱掃碼貼紙</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-share')">✕</button>
+      </div>
+      <div id="share-url-list" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft btn-block" onclick="closeModal('modal-share')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       彈窗 5：恢復初始範例確認
+       ===================================================================== -->
+  <div id="modal-reset" class="modal-backdrop hidden" onclick="backdropClose(event, 'modal-reset')">
+    <div class="modal-sheet fade-up" style="max-width:400px;">
+      <div class="modal-header">
+        <h3 style="margin:0;font-size:17px;font-weight:800;">恢復成初始範例？</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-reset')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:14px;color:var(--ink-muted);line-height:1.6;">
+          將會清除您剛剛在手機上點選的體驗紀錄（包含留話、交班、確認狀態與記事），還原為初始狀態，方便下一位家人或夥伴重新體驗。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modal-reset')">先不要</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmResetState()">恢復初始範例</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 輕提示 -->
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <!-- =====================================================================
+       核心狀態與跨視角即時同步引擎（純原生 JavaScript）
+       ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'carebook_user_state_v3';
+
+    function createDefaultState() {
+      return {
+        view: 'cover',
+        staffRole: 'cw',
+        lang: 'zh-TW',
+        familyWorld: 'care',
+        onboarding: false,
+        onboardCount: 2,
+        quizDone: false,
+        entryMode: 'qr',
+        subApproved: false,
+
+        fallAlert: false,
+        rnRed: false,
+        spotRed: false,
+
+        obsTime: '今天 10:30',
+        obsStaff: '居服員林小姐',
+
+        swallowVer: 'v1.8',
+        swallowDays: 7,
+        stPublished: false,
+        tubeDays: 6,
+        ptDays: 94,
+        ptLastCheck: '移位操作正確・3 天前',
+
+        spotPass: 16,
+        spotTotal: 18,
+        voiceCount: 48,
+        viewCount: 127,
+        highRiskAck: 31,
+        autoArchivedCount: 14,
+
+        notices: [
+          {
+            id: 'n1',
+            cat: 'visit',
+            author: '王大姊',
+            time: '12/09',
+            daysLeft: 88,
+            text: '本週五 09:30 神經內科回診，請先備妥健保卡與血壓紀錄本。'
+          },
+          {
+            id: 'n2',
+            cat: 'supply',
+            author: '看護 Siti',
+            time: '12/10',
+            daysLeft: 89,
+            text: '增稠粉剩下半罐，請家屬週末協助補貨。'
+          }
+        ],
+
+        rnQueue: [
+          {
+            id: 'q1',
+            time: '今天 08:45',
+            sender: '家屬王大姊',
+            cats: ['eating'],
+            isFall: false,
+            note: '昨晚喝湯時有輕微清喉嚨兩聲，已提醒放慢速度。'
+          }
+        ],
+        rnArchive: [
+          {
+            id: 'a1',
+            time: '昨天 19:20',
+            sender: '看護 Siti',
+            note: '下午有在客廳走動 10 分鐘，晚餐全部吃完，精神不錯。'
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return Object.assign(createDefaultState(), JSON.parse(raw));
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let tempReportCats = [];
+    let isRecording = false;
+    let voiceDraft = '';
+
+    const I18N = {
+      'zh-TW': {
+        title: '王伯伯的照護聯絡簿',
+        sub: '每天照著這本做，安心又清楚',
+        onboardOn: '新成員導覽：開',
+        onboardOff: '新成員導覽',
+        onboardTip: (c) => `新成員導覽進行中：完成 3 項核心確認（目前 ${c}/3）或 5 天後自動結束`,
+        green: '大家目前依同一份照護說明書照顧',
+        redTeam: '照護團隊正在協助確認重要安全細節',
+        fallTitle: '已收到跌倒通知，居家護理師正在確認中',
+        fall119: '如有外傷、意識不清或劇痛，請先撥打 119',
+        obs: (t, s) => `最近訪視狀況平穩・${t}（${s}）`,
+        obsAlert: (t, s) => `照護團隊已收到觀察並持續跟進・${t}（${s}）`,
+        tabCare: '照護說明書',
+        tabNotice: '家庭記事本',
+        btnReport: '留話給照護團隊',
+        repTitle: '留話給照護團隊',
+        repSub: '請勾選今天觀察到的狀況，團隊會為您接手確認',
+        repSubmit: '送出留話',
+        extraTitle: '更多日常照顧提醒',
+        disabledTitle: '已結束的照顧項目紀錄',
+        disabledBody: '原「鼻胃管照護」已於 11/10 拔管並改由口進食，現在請直接依照上方「飲食與吞嚥照護」執行。',
+        archiveNote: '這裡記錄回診、陪診與照護物資，90 天後自動整理歸檔，讓重要資訊不被洗版。',
+        noticeFormTitle: '新增一則家庭記事',
+        noticeBtn: '發布記事',
+        cards: [
+          {
+            icon: '🥣', title: '飲食與吞嚥照護', badge: '治療師已確認目前適用', quiz: true,
+            items: [
+              '喝水、清湯、果汁：每 100cc 加 2 匙增稠粉攪勻，不可直接喝清湯。',
+              '食物打成細軟泥狀或布丁狀，坐直 90 度進食，飯後坐滿 30 分鐘。'
+            ],
+            updatedItem: '最新補充：每口小口慢嚥，確認吞淨無清喉嚨聲再進下一口。'
+          },
+          {
+            icon: '💊', title: '用藥安全', badge: '護理師已確認目前適用',
+            items: ['每天早餐飯後服降血壓藥 1 顆，配增稠開水吞服，不可躺著餵藥。']
+          },
+          {
+            icon: '🦯', title: '移位與防跌', badge: '治療師已確認目前適用',
+            items: ['下床先坐床緣 30 秒防頭暈 → 穿防滑鞋 → 雙手扶助行器站起。']
+          },
+          {
+            icon: '👀', title: '日常異常觀察', badge: '護理師已確認目前適用',
+            items: ['留意發燒、呼吸費力、嗆咳、跌倒或突然躁動失眠；緊急危險請直接撥打 119。']
+          }
+        ],
+        extras: [
+          '皮膚保濕：洗澡後 5 分鐘內塗抹乳液，順便留意尾骶骨與腳跟皮膚。',
+          '關節活動：每天下午協助左側手腳溫和伸展各 10 次。'
+        ],
+        quizTitle: '一起確認看看（10 秒小提醒）',
+        quizQ: '幫阿公準備 100cc「清湯」時，需要加增稠粉嗎？',
+        quizYes: '要，每 100cc 加 2 匙增稠粉攪勻',
+        quizNo: '不用，只有白開水才要加',
+        quizOk: '太棒了！清湯跟開水一樣都要加增稠粉才安全。',
+        quizHint: '貼心小提醒：清湯流速很快容易嗆到，所以喝湯也一定要加 2 匙增稠粉喔！',
+        quizDone: '已完成確認：喝水與清湯皆為 100cc ＋ 2 匙增稠粉',
+        cats: {
+          fever: '發燒', breathing: '呼吸不順', eating: '吃東西／喝水',
+          fall: '跌倒', mood: '情緒或睡眠變化', general: '一般日常分享'
+        }
+      },
+      'id': {
+        title: 'Buku Rawat Kakek Wang',
+        sub: 'Panduan harian agar keluarga & perawat kompak',
+        onboardOn: 'Panduan Baru: ON',
+        onboardOff: 'Panduan Baru',
+        onboardTip: (c) => `Panduan Baru: Selesai otomatis setelah 3 konfirmasi (${c}/3) atau 5 hari`,
+        green: 'Semua tim mengikuti panduan perawatan yang sama',
+        redTeam: 'Tim perawatan sedang mengecek keamanan penting',
+        fallTitle: 'Laporan jatuh diterima, perawat sedang mengecek',
+        fall119: 'Jika ada luka, pingsan, atau sakit berat, segera telepon 119',
+        obs: (t) => `Kunjungan terakhir kondisi stabil • ${t} (Perawat Lin)`,
+        obsAlert: (t) => `Tim perawatan sudah menerima laporan • ${t}`,
+        tabCare: 'Panduan Rawat',
+        tabNotice: 'Catatan Keluarga',
+        btnReport: 'Kirim Pesan ke Tim Perawatan',
+        repTitle: 'Kirim Pesan ke Tim Perawatan',
+        repSub: 'Pilih kondisi yang terlihat hari ini, tim akan segera membantu',
+        repSubmit: 'Kirim Pesan',
+        extraTitle: 'Pengingat Rawat Lainnya',
+        disabledTitle: 'Riwayat Perawatan Selesai',
+        disabledBody: 'Selang makan NGT sudah dilepas (10/11) karena menelan membaik. Ikuti panduan makan & minum di atas.',
+        archiveNote: 'Catat jadwal kontrol dokter & kebutuhan rawat. Otomatis dirapikan setelah 90 hari.',
+        noticeFormTitle: 'Tulis Catatan Keluarga',
+        noticeBtn: 'Simpan Catatan',
+        cards: [
+          {
+            icon: '🥣', title: 'Makan & Menelan', badge: 'Terapis memastikan masih berlaku', quiz: true,
+            items: [
+              'Air putih, kuah sup, jus: setiap 100cc tambah 2 sendok bubuk pengental, aduk rata. Jangan minum kuah bening langsung.',
+              'Siapkan makanan halus seperti puding, duduk tegak 90 derajat, tetap duduk 30 menit setelah makan.'
+            ],
+            updatedItem: 'Info terbaru: Suap perlahan, pastikan mulut bersih dan tidak berdehem sebelum suapan berikutnya.'
+          },
+          {
+            icon: '💊', title: 'Keamanan Obat', badge: 'Perawat memastikan masih berlaku',
+            items: ['Minum 1 obat tensi setelah sarapan dengan air bubuk pengental, dilarang minum sambil berbaring.']
+          },
+          {
+            icon: '🦯', title: 'Pindah & Cegah Jatuh', badge: 'Terapis memastikan masih berlaku',
+            items: ['Duduk di tepi kasur 30 detik agar tidak pusing → pakai sandal anti-slip → pegang walker saat berdiri.']
+          },
+          {
+            icon: '👀', title: 'Tanda yang Perlu Diperhatikan', badge: 'Perawat memastikan masih berlaku',
+            items: ['Perhatikan demam, napas sesak, tersedak, jatuh, atau gelisah. Darurat langsung telepon 119.']
+          }
+        ],
+        extras: [
+          'Perawatan Kulit: Oleskan losion dalam 5 menit setelah mandi.',
+          'Gerak Sendi: Bantu latihan peregangan tangan dan kaki kiri 10 kali setiap sore.'
+        ],
+        quizTitle: 'Yuk Cek Bareng (10 detik)',
+        quizQ: 'Saat menyiapkan 100cc "Kuah Sup" untuk Kakek, apakah perlu ditambah bubuk pengental?',
+        quizYes: 'Ya, tambah 2 sendok bubuk pengental per 100cc',
+        quizNo: 'Tidak perlu, hanya air putih saja',
+        quizOk: 'Bagus sekali! Kuah sup juga wajib pakai bubuk pengental agar aman.',
+        quizHint: 'Pengingat ramah: Kuah sup sangat cair dan mudah membuat tersedak, jadi wajib tambah 2 sendok bubuk pengental ya!',
+        quizDone: 'Sudah dikonfirmasi: 100cc cairan + 2 sendok bubuk pengental',
+        cats: {
+          fever: 'Demam', breathing: 'Sesak Napas', eating: 'Makan / Minum',
+          fall: 'Jatuh', mood: 'Emosi / Tidur', general: 'Info Harian Biasa'
+        }
+      },
+      'vi': {
+        title: 'Sổ Chăm Sóc Ông Vương',
+        sub: 'Hướng dẫn hằng ngày rõ ràng và an tâm',
+        onboardOn: 'Hướng dẫn mới: BẬT',
+        onboardOff: 'Hướng dẫn mới',
+        onboardTip: (c) => `Hướng dẫn mới: Tự tắt sau 3 xác nhận (${c}/3) hoặc sau 5 ngày`,
+        green: 'Mọi người đang làm theo cùng một hướng dẫn chăm sóc',
+        redTeam: 'Đội chăm sóc đang kiểm tra chi tiết an toàn',
+        fallTitle: 'Đã nhận báo té ngã, y tá đang kiểm tra',
+        fall119: 'Nếu có vết thương, lơ mơ hoặc đau dữ dội, hãy gọi ngay 119',
+        obs: (t) => `Lần ghé thăm gần nhất ổn định • ${t} (Cô Lâm)`,
+        obsAlert: (t) => `Đội y tế đã nhận báo cáo và đang theo dõi • ${t}`,
+        tabCare: 'Sổ Hướng Dẫn',
+        tabNotice: 'Ghi Chú Gia Đình',
+        btnReport: 'Nhắn Tin Cho Đội Chăm Sóc',
+        repTitle: 'Nhắn Tin Cho Đội Chăm Sóc',
+        repSub: 'Chọn dấu hiệu bạn quan sát hôm nay, đội ngũ sẽ hỗ trợ kiểm tra',
+        repSubmit: 'Gửi Tin Nhắn',
+        extraTitle: 'Lưu Ý Chăm Sóc Khác',
+        disabledTitle: 'Mục Chăm Sóc Đã Ngưng',
+        disabledBody: 'Ống ăn qua mũi đã rút ngày 10/11 do nuốt tốt, hiện ăn đường miệng theo hướng dẫn bên trên.',
+        archiveNote: 'Ghi lịch tái khám và vật dụng chăm sóc. Tự động lưu trữ gọn gàng sau 90 ngày.',
+        noticeFormTitle: 'Thêm Ghi Chú Gia Đình',
+        noticeBtn: 'Đăng Ghi Chú',
+        cards: [
+          {
+            icon: '🥣', title: 'Ăn Uống & Nuốt', badge: 'Chuyên viên xác nhận còn áp dụng', quiz: true,
+            items: [
+              'Nước lọc, canh loãng, nước ép: mỗi 100cc pha 2 muỗng bột làm đặc khuấy đều, không uống canh loãng trực tiếp.',
+              'Chuẩn bị thức ăn xay nhuyễn như bánh flan, ngồi thẳng 90 độ khi ăn, ngồi yên 30 phút sau ăn.'
+            ],
+            updatedItem: 'Cập nhật mới: Đút từng muỗng nhỏ, đợi nuốt sạch không hắng giọng rồi mới đút tiếp.'
+          },
+          {
+            icon: '💊', title: 'An Toàn Dùng Thuốc', badge: 'Y tá xác nhận còn áp dụng',
+            items: ['Uống 1 viên thuốc huyết áp sau bữa sáng cùng nước pha bột làm đặc, cấm uống khi đang nằm.']
+          },
+          {
+            icon: '🦯', title: 'Di Chuyển & Chống Ngã', badge: 'Chuyên viên xác nhận còn áp dụng',
+            items: ['Ngồi mép giường 30 giây tránh chóng mặt → đi dép chống trượt → bám khung tập đi đứng dậy.']
+          },
+          {
+            icon: '👀', title: 'Dấu Hiệu Cần Chú Ý', badge: 'Y tá xác nhận còn áp dụng',
+            items: ['Chú ý sốt, khó thở, sặc, té ngã hoặc bồn chồn mất ngủ. Khẩn cấp gọi ngay 119.']
+          }
+        ],
+        extras: [
+          'Dưỡng Ẩm Da: Thoa kem dưỡng trong 5 phút sau khi tắm.',
+          'Vận Động Khớp: Hỗ trợ co duỗi nhẹ tay chân trái 10 lần mỗi chiều.'
+        ],
+        quizTitle: 'Cùng Kiểm Tra Nhanh (10 giây)',
+        quizQ: 'Khi chuẩn bị 100cc "Nước Canh" cho Ông, có cần thêm bột làm đặc không?',
+        quizYes: 'Có, pha 2 muỗng bột làm đặc mỗi 100cc',
+        quizNo: 'Không cần, chỉ nước lọc mới pha',
+        quizOk: 'Tuyệt vời! Nước canh cũng phải pha bột làm đặc để tránh sặc.',
+        quizHint: 'Nhắc nhỏ: Nước canh rất loãng dễ gây sặc, nên nhớ luôn pha 2 muỗng bột làm đặc nhé!',
+        quizDone: 'Đã xác nhận: 100cc chất lỏng + 2 muỗng bột làm đặc',
+        cats: {
+          fever: 'Sốt', breathing: 'Khó thở', eating: 'Ăn / Uống',
+          fall: 'Té ngã', mood: 'Cảm xúc / Giấc ngủ', general: 'Chia sẻ hằng ngày'
+        }
+      }
+    };
+
+    const NOTICE_CAT_LABEL = {
+      visit: '回診安排',
+      accompany: '陪診接送',
+      supply: '照護物資',
+      other: '其他照顧事項'
+    };
+
+    const CAT_ZH = {
+      fever: '發燒',
+      breathing: '呼吸不順',
+      eating: '吃東西／喝水',
+      fall: '跌倒',
+      mood: '情緒或睡眠變化',
+      general: '一般日常分享'
+    };
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `今天 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg, type = 'ok') {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyText(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`已複製「${label}」連結`);
+      } catch (e) {
+        showToast('請長按連結手動複製', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const v = params.get('view');
+      const r = params.get('role');
+      const l = params.get('lang');
+      const ob = params.get('onboarding');
+      let changed = false;
+      if (v && ['cover', 'family', 'staff', 'admin'].includes(v)) { state.view = v; changed = true; }
+      if (r && ['cw', 'st', 'rn', 'pt'].includes(r)) { state.staffRole = r; changed = true; }
+      if (l && ['zh-TW', 'id', 'vi'].includes(l)) { state.lang = l; changed = true; }
+      if (ob === '1') { state.onboarding = true; changed = true; }
+      if (changed) saveState();
+    }
+
+    function buildShareUrlsHtml() {
+      const base = (window.location.origin && window.location.origin !== 'null')
+        ? (window.location.origin + window.location.pathname)
+        : 'https://你的帳號.github.io/carebook-pilot/';
+
+      const links = [
+        { title: '居服員進門掃碼連結', desc: '直接進入今日照顧重點與語音交班', url: `${base}?view=staff&role=cw&openExternalBrowser=1` },
+        { title: '印尼看護母語入口', desc: 'Bahasa Indonesia ＋ 新成員導覽', url: `${base}?view=family&lang=id&onboarding=1&openExternalBrowser=1` },
+        { title: '越南看護母語入口', desc: 'Tiếng Việt ＋ 新成員導覽', url: `${base}?view=family&lang=vi&onboarding=1&openExternalBrowser=1` },
+        { title: '居家護理師入口', desc: '直接查看待確認家屬觀察', url: `${base}?view=staff&role=rn&openExternalBrowser=1` },
+        { title: '機構督導總覽入口', desc: '查看各案家照護品質狀態', url: `${base}?view=admin&openExternalBrowser=1` }
+      ];
+
+      return links.map((item) => `
+        <div class="share-row">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:14px;font-weight:700;color:var(--ink);">${esc(item.title)}</div>
+            <div style="font-size:12px;color:var(--ink-light);margin-top:1px;">${esc(item.desc)}</div>
+          </div>
+          <button type="button" class="btn-copy-pill" onclick="copyText('${esc(item.url)}', '${esc(item.title)}')">複製連結</button>
+        </div>
+      `).join('');
+    }
+
+    function navigateView(v) {
+      state.view = v;
+      if (v === 'family') state.viewCount += 1;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchFromSheet(v) {
+      closeModal('modal-switcher');
+      navigateView(v);
+    }
+
+    function confirmResetState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      const keepView = state.view;
+      state = createDefaultState();
+      state.view = keepView;
+      saveState();
+      closeModal('modal-reset');
+      renderAll();
+      showToast('已恢復為初始範例狀態');
+    }
+
+    function renderAll() {
+      const topbar = document.getElementById('app-topbar');
+      topbar.classList.toggle('hidden', state.view === 'cover');
+
+      ['cover', 'family', 'staff', 'admin'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', state.view !== v);
+      });
+
+      const titleMap = {
+        family: { t: '智慧照護居家聯絡簿', s: '王伯伯的家・家屬與看護端', r: '家人／看護' },
+        staff: { t: '到宅照護聯絡簿', s: '王伯伯家・照護團隊端', r: '照護人員' },
+        admin: { t: '機構照護品質總覽', s: '督導管理檢視', r: '機構督導' }
+      };
+      if (titleMap[state.view]) {
+        document.getElementById('topbar-title').textContent = titleMap[state.view].t;
+        document.getElementById('topbar-sub').textContent = titleMap[state.view].s;
+        document.getElementById('topbar-role-label').textContent = titleMap[state.view].r;
+      }
+
+      const hasAlert = state.fallAlert || state.rnRed || state.spotRed;
+      const hasPendingRN = state.rnQueue.length > 0;
+      document.getElementById('switcher-alert-dot').classList.toggle('hidden', !(hasAlert || (hasPendingRN && state.view !== 'staff')));
+
+      ['family', 'staff', 'admin'].forEach((v) => {
+        document.getElementById(`sw-${v}`).classList.toggle('active', state.view === v);
+      });
+      document.getElementById('sw-dot-family').classList.toggle('hidden', !hasAlert);
+      document.getElementById('sw-dot-admin').classList.toggle('hidden', !hasAlert);
+      const swBadge = document.getElementById('sw-badge-staff');
+      if (hasPendingRN) {
+        swBadge.textContent = state.rnQueue.length;
+        swBadge.classList.remove('hidden');
+      } else {
+        swBadge.classList.add('hidden');
+      }
+
+      const shareHtml = buildShareUrlsHtml();
+      document.getElementById('share-url-list').innerHTML = shareHtml;
+      document.getElementById('admin-url-list').innerHTML = shareHtml;
+
+      renderFamily();
+      renderStaff();
+      renderAdmin();
+    }
+
+    /* =====================================================================
+       視角 1 渲染：家人與照顧夥伴
+       ===================================================================== */
+    function setLang(l) {
+      state.lang = l;
+      saveState();
+      renderFamily();
+      showToast(`已切換語言：${l === 'zh-TW' ? '繁體中文' : l === 'id' ? 'Bahasa Indonesia' : 'Tiếng Việt'}`);
+    }
+
+    function toggleOnboarding() {
+      state.onboarding = !state.onboarding;
+      if (state.onboarding && state.onboardCount >= 3) {
+        state.onboardCount = 2;
+        state.quizDone = false;
+      }
+      saveState();
+      renderFamily();
+      showToast(state.onboarding ? '已開啟新成員導覽' : '已關閉新成員導覽');
+    }
+
+    function setFamilyWorld(w) {
+      state.familyWorld = w;
+      saveState();
+      renderFamily();
+    }
+
+    function answerQuiz(isCorrect) {
+      const t = I18N[state.lang];
+      const fb = document.getElementById('quiz-feedback');
+      if (isCorrect) {
+        state.quizDone = true;
+        state.highRiskAck += 1;
+        state.onboardCount = 3;
+        const wasOnboard = state.onboarding;
+        state.onboarding = false;
+        saveState();
+        renderAll();
+        showToast(wasOnboard ? '完成全部確認，新成員導覽已自動結束！' : t.quizOk);
+      } else if (fb) {
+        fb.className = '';
+        fb.style.cssText = 'margin-top:9px;padding:10px 12px;border-radius:11px;background:#FEF7EB;border:1px solid #F5D29A;color:#8A4B10;font-size:13px;font-weight:600;';
+        fb.textContent = t.quizHint;
+      }
+    }
+
+    function renderFamily() {
+      const t = I18N[state.lang];
+      document.getElementById('fam-title').textContent = t.title;
+      document.getElementById('fam-subtitle').textContent = t.sub;
+
+      ['zh-TW', 'id', 'vi'].forEach((l) => {
+        document.getElementById(`lang-${l}`).classList.toggle('active', state.lang === l);
+      });
+
+      const obBtn = document.getElementById('btn-onboarding');
+      obBtn.textContent = state.onboarding ? t.onboardOn : t.onboardOff;
+      obBtn.classList.toggle('on', state.onboarding);
+
+      const obBox = document.getElementById('fam-onboard-box');
+      obBox.classList.toggle('hidden', !state.onboarding);
+      document.getElementById('fam-onboard-text').textContent = t.onboardTip(state.onboardCount);
+      document.getElementById('fam-onboard-bar').style.width = `${Math.round((state.onboardCount / 3) * 100)}%`;
+
+      const fallBox = document.getElementById('fam-fall-alert');
+      fallBox.classList.toggle('hidden', !state.fallAlert);
+      document.getElementById('fam-fall-title').textContent = t.fallTitle;
+      document.getElementById('fam-fall-119').textContent = t.fall119;
+
+      const cons = document.getElementById('fam-consensus-banner');
+      const iconEl = document.getElementById('fam-status-icon');
+      const mainEl = document.getElementById('fam-status-main');
+      if (state.rnRed || state.spotRed) {
+        cons.className = 'status-card status-card-danger';
+        iconEl.innerHTML = `<svg class="icon-lg" style="color:var(--danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        mainEl.textContent = t.redTeam;
+      } else {
+        cons.className = 'status-card status-card-ok';
+        iconEl.innerHTML = `<svg class="icon-lg" style="color:var(--ok);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+        mainEl.textContent = t.green;
+      }
+
+      document.getElementById('fam-obs-bar').textContent = (state.fallAlert || state.rnRed)
+        ? t.obsAlert(state.obsTime, state.obsStaff)
+        : t.obs(state.obsTime, state.obsStaff);
+
+      const tabCare = document.getElementById('tab-world-care');
+      const tabNotice = document.getElementById('tab-world-notice');
+      tabCare.textContent = t.tabCare;
+      tabNotice.textContent = t.tabNotice;
+      tabCare.className = `world-btn ${state.familyWorld === 'care' ? 'active' : ''}`;
+      tabNotice.className = `world-btn ${state.familyWorld === 'notice' ? 'active' : ''}`;
+
+      document.getElementById('family-world-care').classList.toggle('hidden', state.familyWorld !== 'care');
+      document.getElementById('family-world-notice').classList.toggle('hidden', state.familyWorld !== 'notice');
+
+      document.getElementById('family-core-cards').innerHTML = t.cards.map((c, idx) => {
+        const listItems = [...c.items];
+        if (idx === 0 && state.stPublished && c.updatedItem) listItems.push(c.updatedItem);
+
+        let quizHtml = '';
+        if (c.quiz) {
+          quizHtml = state.quizDone
+            ? `<div style="margin-top:13px;padding:11px 13px;border-radius:13px;background:var(--ok-soft);border:1px solid var(--ok-border);color:var(--ok);font-size:13px;font-weight:700;">✓ ${esc(t.quizDone)}</div>`
+            : `<div class="checkin-box">
+                <div style="font-size:13px;font-weight:800;color:#A65221;">${esc(t.quizTitle)}</div>
+                <div style="font-size:14px;font-weight:700;color:var(--ink);margin-top:4px;">${esc(t.quizQ)}</div>
+                <button type="button" class="checkin-opt" onclick="answerQuiz(true)">${esc(t.quizYes)}</button>
+                <button type="button" class="checkin-opt" onclick="answerQuiz(false)">${esc(t.quizNo)}</button>
+                <div id="quiz-feedback" class="hidden"></div>
+              </div>`;
+        }
+
+        return `
+          <article class="card-care">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="care-icon-badge">${c.icon}</div>
+              <div style="min-width:0;flex:1;">
+                <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink);">${esc(c.title)}</h3>
+                <span class="pill pill-ok" style="font-size:11px;margin-top:4px;">✓ ${esc(c.badge)}</span>
+              </div>
+            </div>
+            <ul class="care-points">
+              ${listItems.map((i) => `<li>${esc(i)}</li>`).join('')}
+            </ul>
+            ${quizHtml}
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('family-extra-drawer').classList.toggle('hidden', state.onboarding);
+      document.getElementById('family-disabled-drawer').classList.toggle('hidden', state.onboarding);
+
+      document.getElementById('family-extra-title').textContent = t.extraTitle;
+      document.getElementById('family-extra-body').innerHTML = t.extras.map((e) => `<div style="font-size:14px;color:var(--ink-muted);line-height:1.6;">• ${esc(e)}</div>`).join('');
+      document.getElementById('family-disabled-title').textContent = t.disabledTitle;
+      document.getElementById('family-disabled-body').textContent = t.disabledBody;
+
+      document.getElementById('fam-archive-note').textContent = t.archiveNote;
+      document.getElementById('fam-notice-form-title').textContent = t.noticeFormTitle;
+      document.getElementById('btn-submit-notice').textContent = t.noticeBtn;
+      document.getElementById('btn-open-report-text').textContent = t.btnReport;
+      document.getElementById('rep-title').textContent = t.repTitle;
+      document.getElementById('rep-sub').textContent = t.repSub;
+      document.getElementById('btn-submit-report').textContent = t.repSubmit;
+
+      document.getElementById('family-notice-list').innerHTML = state.notices.map((n) => `
+        <div class="card" style="padding:15px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+            <span class="pill pill-neutral" style="font-size:11px;">${esc(NOTICE_CAT_LABEL[n.cat] || n.cat)}</span>
+            <span style="font-size:11px;color:var(--ink-light);font-weight:600;">保留中・剩 ${n.daysLeft} 天</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:var(--ink);line-height:1.55;">${esc(n.text)}</div>
+          <div style="font-size:12px;color:var(--ink-light);margin-top:7px;">${esc(n.author)}・${esc(n.time)}</div>
+        </div>
+      `).join('');
+      onNoticeCatChange();
+    }
+
+    function onNoticeCatChange() {
+      const cat = document.getElementById('notice-category').value;
+      const hint = document.getElementById('notice-other-hint');
+      const input = document.getElementById('notice-input');
+      if (cat === 'other') {
+        hint.classList.remove('hidden');
+        input.maxLength = 60;
+        if (input.value.length > 60) input.value = input.value.slice(0, 60);
+      } else {
+        hint.classList.add('hidden');
+        input.maxLength = 120;
+      }
+      updateNoticeCounter();
+    }
+
+    function updateNoticeCounter() {
+      const cat = document.getElementById('notice-category').value;
+      const input = document.getElementById('notice-input');
+      const el = document.getElementById('notice-counter');
+      if (cat === 'other') {
+        el.textContent = `還可輸入 ${Math.max(0, 60 - input.value.length)} / 60 字`;
+        el.style.color = 'var(--warn)';
+      } else {
+        el.textContent = '';
+      }
+    }
+
+    function submitNotice(e) {
+      e.preventDefault();
+      const cat = document.getElementById('notice-category').value;
+      const input = document.getElementById('notice-input');
+      const val = input.value.trim();
+      if (!val) { showToast('請先輸入記事內容', 'warn'); return; }
+      state.notices.unshift({
+        id: 'n-' + Date.now(),
+        cat,
+        author: '家人（剛剛新增）',
+        time: nowTimeStr(),
+        daysLeft: 90,
+        text: val
+      });
+      input.value = '';
+      saveState();
+      renderFamily();
+      showToast('已發布家庭記事');
+    }
+
+    /* 案家留話彈窗 */
+    function openReportModal() {
+      tempReportCats = [];
+      document.getElementById('rep-note').value = '';
+      renderReportCats();
+      openModal('modal-report');
+    }
+
+    function renderReportCats() {
+      const catLabels = I18N[state.lang].cats;
+      const grid = document.getElementById('rep-cat-grid');
+      grid.innerHTML = Object.keys(catLabels).map((k) => {
+        const sel = tempReportCats.includes(k);
+        const cls = sel ? (k === 'fall' ? 'cat-tile selected-fall' : 'cat-tile selected') : 'cat-tile';
+        return `<button type="button" class="${cls}" onclick="toggleReportCat('${k}')">
+          <span>${esc(catLabels[k])}</span>
+          <span style="font-size:15px;">${sel ? '✓' : ''}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function toggleReportCat(k) {
+      tempReportCats = tempReportCats.includes(k)
+        ? tempReportCats.filter((x) => x !== k)
+        : [...tempReportCats, k];
+      renderReportCats();
+    }
+
+    function fillReportSample(type) {
+      const ta = document.getElementById('rep-note');
+      if (type === 'fall') {
+        tempReportCats = ['fall'];
+        ta.value = '阿公剛剛在浴室滑倒，目前先扶著坐下，膝蓋有點紅腫。';
+      } else if (type === 'mood') {
+        tempReportCats = ['mood'];
+        ta.value = '昨晚半夜一直躁動沒睡，早上也不太願意吃早餐。';
+      } else {
+        tempReportCats = ['general'];
+        ta.value = '今天胃口普通，精神還好，下午在客廳看電視。';
+      }
+      renderReportCats();
+    }
+
+    function submitReport() {
+      if (tempReportCats.length === 0) {
+        showToast('請至少選擇一項觀察到的狀況', 'warn');
+        return;
+      }
+      const note = document.getElementById('rep-note').value.trim() || '（已勾選觀察項目）';
+      const hasFall = tempReportCats.includes('fall');
+      const hasEmergency119 = hasFall || tempReportCats.includes('fever') || tempReportCats.includes('breathing');
+      const isHigh = hasFall || tempReportCats.some((c) => ['fever', 'breathing', 'eating', 'mood'].includes(c));
+
+      closeModal('modal-report');
+
+      if (hasFall) {
+        state.fallAlert = true;
+        state.rnQueue.unshift({
+          id: 'q-' + Date.now(),
+          time: nowTimeStr(),
+          sender: '家人／看護',
+          cats: [...tempReportCats],
+          isFall: true,
+          note
+        });
+        showReceipt(
+          '已優先通知居家護理師',
+          '我們已經收到跌倒通知，並置頂提醒居家護理師王○○盡快與您聯繫確認。',
+          true,
+          '居家護理師王○○將優先跟進確認'
+        );
+      } else if (isHigh) {
+        state.rnQueue.unshift({
+          id: 'q-' + Date.now(),
+          time: nowTimeStr(),
+          sender: '家人／看護',
+          cats: [...tempReportCats],
+          isFall: false,
+          note
+        });
+        showReceipt(
+          '已轉交居家護理師確認',
+          '謝謝您的細心留意，這則觀察已送交居家護理師王○○檢視，確認後會協助調整照顧方式。',
+          hasEmergency119,
+          '已排入居家護理師待確認清單'
+        );
+      } else {
+        state.rnArchive.unshift({
+          id: 'a-' + Date.now(),
+          time: nowTimeStr(),
+          sender: '家人／看護',
+          note
+        });
+        state.autoArchivedCount += 1;
+        showReceipt(
+          '已收錄至日常照顧紀錄',
+          '感謝分享長輩今天的日常近況，團隊下次到宅服務時都能看得到。',
+          false,
+          '已收錄於團隊日常交班紀錄'
+        );
+      }
+      saveState();
+      renderAll();
+    }
+
+    function showReceipt(title, body, show119, route) {
+      document.getElementById('receipt-title').textContent = title;
+      document.getElementById('receipt-body').textContent = body;
+      document.getElementById('receipt-119').classList.toggle('hidden', !show119);
+      document.getElementById('receipt-route').textContent = route;
+      openModal('modal-receipt');
+    }
+
+    /* =====================================================================
+       視角 2 渲染：到宅照護人員
+       ===================================================================== */
+    function setStaffRole(r) {
+      state.staffRole = r;
+      saveState();
+      renderStaff();
+    }
+
+    function renderStaff() {
+      ['cw', 'st', 'rn', 'pt'].forEach((r) => {
+        document.getElementById(`role-${r}`).classList.toggle('active', state.staffRole === r);
+      });
+
+      const pill = document.getElementById('staff-status-pill');
+      if (state.fallAlert) {
+        pill.className = 'pill pill-danger pulse-alert';
+        pill.textContent = '跌倒通知待確認';
+      } else if (state.rnRed || state.spotRed) {
+        pill.className = 'pill pill-danger';
+        pill.textContent = '安全細節確認中';
+      } else {
+        pill.className = 'pill pill-ok';
+        pill.textContent = '照護標準同步中';
+      }
+
+      const rnBadge = document.getElementById('rn-count-badge');
+      if (state.rnQueue.length > 0) {
+        rnBadge.textContent = state.rnQueue.length;
+        rnBadge.classList.remove('hidden');
+      } else {
+        rnBadge.classList.add('hidden');
+      }
+      document.getElementById('pt-warn-dot').classList.toggle('hidden', state.ptDays <= 90);
+
+      const box = document.getElementById('staff-content');
+      if (state.staffRole === 'cw') box.innerHTML = buildCW();
+      if (state.staffRole === 'st') box.innerHTML = buildST();
+      if (state.staffRole === 'rn') box.innerHTML = buildRN();
+      if (state.staffRole === 'pt') box.innerHTML = buildPT();
+    }
+
+    /* 居服員林小姐：極簡兩區塊 */
+    function buildCW() {
+      const updated = state.stPublished
+        ? `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #9AC9B5;font-size:14px;color:var(--brand-dark);font-weight:700;">最新補充：每口小口慢嚥，確認吞淨無清喉嚨聲再進下一口。</div>`
+        : '';
+
+      return `
+        <div class="cw-hero-card">
+          <div style="font-size:12px;opacity:0.86;font-weight:600;">早安，林小姐・進門免翻群組</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;">今天看這兩件事就夠了</div>
+        </div>
+
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h2 style="margin:0;font-size:17px;font-weight:800;">① 今天照這樣做</h2>
+            <span class="pill pill-ok">最新版</span>
+          </div>
+          <div class="cw-primary-rule">
+            🥣 喝水、清湯、果汁：每 100cc 加 2 匙增稠粉攪勻，食物打泥狀，不可喝清湯。
+            ${updated}
+          </div>
+          <div class="cw-sub-rule">
+            <span>🦯</span>
+            <span>起床移位：先坐床緣 30 秒 → 穿防滑鞋 → 扶助行器站起</span>
+          </div>
+          <div class="cw-sub-rule">
+            <span>💊</span>
+            <span>早餐用藥：飯後服降血壓藥 1 顆，搭配增稠開水吞服</span>
+          </div>
+        </section>
+
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <h2 style="margin:0;font-size:17px;font-weight:800;">② 出門前 5 秒語音交班</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--ink-light);">用說的就能完成紀錄，同步讓家人安心</p>
+          </div>
+          <button type="button" class="btn ${isRecording ? 'btn-danger' : 'btn-brand'} btn-block" style="min-height:56px;font-size:16px;border-radius:16px;" onclick="startVoiceSim()">
+            ${isRecording
+              ? '<span style="display:inline-flex;gap:4px;align-items:center;"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span> 正在聆聽並整理文字...'
+              : `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg> 開始 5 秒語音交班`}
+          </button>
+          ${voiceDraft ? `
+            <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px;">
+              <div style="font-size:12px;font-weight:700;color:var(--brand);">語音已整理成文字，可直接微調後送出：</div>
+              <textarea id="cw-voice-text" class="form-control" rows="2">${esc(voiceDraft)}</textarea>
+              <button type="button" class="btn btn-ink btn-block" onclick="submitVoice()">送出交班紀錄</button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function startVoiceSim() {
+      if (isRecording) return;
+      isRecording = true;
+      renderStaff();
+      setTimeout(() => {
+        isRecording = false;
+        voiceDraft = '今天協助阿公喝水加兩匙增稠粉很順利沒有嗆咳，早餐降血壓藥已服完，助行器行走穩定。';
+        renderStaff();
+        showToast('語音整理完成，確認沒問題即可送出');
+      }, 950);
+    }
+
+    function submitVoice() {
+      state.voiceCount += 1;
+      state.obsTime = nowTimeStr();
+      state.obsStaff = '居服員林小姐';
+      voiceDraft = '';
+      saveState();
+      renderAll();
+      showToast(`已完成交班，並更新家人端訪視時間（${state.obsTime}）`);
+    }
+
+    /* 語言治療師陳○○ */
+    function buildST() {
+      return `
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="pill pill-brand">吞嚥照護小組</span>
+          <span class="pill pill-neutral">現行版本 ${state.swallowVer}</span>
+          <span class="pill pill-ok">30 天檢視週期・${state.swallowDays} 天前確認</span>
+        </div>
+
+        ${!state.stPublished ? `
+          <div class="card-reminder" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong style="font-size:16px;color:var(--ink);">系統提醒：建議安排現場吞嚥複評</strong>
+              <span class="pill pill-neutral">需線下評估後發布</span>
+            </div>
+            <p style="margin:0;font-size:14px;color:var(--ink-muted);background:#fff;padding:13px 14px;border-radius:13px;border:1px solid var(--border);line-height:1.6;">
+              近期交班紀錄提及阿公喝湯時出現輕微清喉嚨聲，建議您安排到宅吞嚥複評，確認目前飲食與增稠做法是否需要調整。
+            </p>
+            <button type="button" class="btn btn-brand btn-block" onclick="publishST()">
+              已完成現場評估・更新照護說明書
+            </button>
+          </div>
+        ` : `
+          <div class="card-care">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong style="font-size:16px;color:var(--brand-dark);">照護說明書已更新至 ${state.swallowVer}</strong>
+              <span class="pill pill-ok">已同步給家人與居服員</span>
+            </div>
+            <p style="margin:8px 0 0;font-size:14px;color:var(--ink-muted);line-height:1.6;">
+              您已完成現場吞嚥複評並更新最新照顧重點，30 天檢視週期已重新起算。
+            </p>
+          </div>
+        `}
+      `;
+    }
+
+    function publishST() {
+      state.stPublished = true;
+      state.swallowVer = 'v1.9';
+      state.swallowDays = 0;
+      saveState();
+      renderAll();
+      showToast('已更新吞嚥照護說明書（v1.9），並同步給案家與團隊');
+    }
+
+    /* 居家護理師王○○ */
+    function buildRN() {
+      const rate = Math.round((state.spotPass / state.spotTotal) * 100);
+      const qHtml = state.rnQueue.length === 0
+        ? `<div style="padding:14px;border-radius:14px;background:var(--ok-soft);color:var(--ok);font-size:14px;font-weight:700;">目前沒有待確認的家屬觀察</div>`
+        : state.rnQueue.map((q) => `
+          <div class="card" style="padding:15px;${q.isFall ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : 'background:var(--surface-soft);'}">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${q.isFall ? '<span class="pill pill-danger">跌倒通知・優先</span>' : '<span class="pill pill-warn">待護理師確認</span>'}
+                ${q.cats.map((c) => `<span class="pill pill-neutral">${CAT_ZH[c] || c}</span>`).join('')}
+              </div>
+              <span style="font-size:12px;color:var(--ink-light);">${esc(q.sender)}・${esc(q.time)}</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:14px;color:var(--ink);line-height:1.6;">${esc(q.note)}</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-danger" style="min-height:42px;font-size:13px;" onclick="resolveRN('${q.id}', true)">開啟全案家安全提醒</button>
+              <button type="button" class="btn btn-ok" style="min-height:42px;font-size:13px;" onclick="resolveRN('${q.id}', false)">已確認・結案歸檔</button>
+            </div>
+          </div>
+        `).join('');
+
+      return `
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="pill pill-brand">居家護理小組</span>
+            <span class="pill pill-ok">14 天高風險週期・${state.tubeDays} 天前檢視</span>
+          </div>
+          ${(state.rnRed || state.spotRed) ? `<button type="button" class="btn btn-outline" style="min-height:38px;font-size:13px;color:var(--ok);border-color:var(--ok);" onclick="clearRed()">狀況已排除・恢復正常</button>` : ''}
+        </div>
+
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <h3 style="margin:0;font-size:16px;font-weight:800;">待確認的家屬觀察（${state.rnQueue.length} 則）</h3>
+          ${qHtml}
+          <details style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:11px 13px;">
+            <summary style="font-size:13px;font-weight:700;color:var(--ink-muted);cursor:pointer;">已自動收錄的日常觀察紀錄（${state.rnArchive.length} 則）</summary>
+            <div style="margin-top:9px;display:flex;flex-direction:column;gap:7px;">
+              ${state.rnArchive.map((a) => `<div style="font-size:13px;background:#fff;padding:9px 11px;border-radius:10px;border:1px solid var(--border);"><strong>${esc(a.sender)}</strong>（${esc(a.time)}）：${esc(a.note)}</div>`).join('')}
+            </div>
+          </details>
+        </section>
+
+        <section class="card" style="display:flex;flex-direction:column;gap:11px;">
+          <div>
+            <h3 style="margin:0;font-size:16px;font-weight:800;">訪視現場實作確認</h3>
+            <div style="font-size:13px;color:var(--ink-light);margin-top:2px;">目前實作正確率：<strong>${rate}%（${state.spotPass} / ${state.spotTotal} 次）</strong></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-ok" style="min-height:44px;font-size:14px;" onclick="doSpotCheck(true, 'RN')">現場做法正確</button>
+            <button type="button" class="btn btn-danger" style="min-height:44px;font-size:14px;" onclick="doSpotCheck(false, 'RN')">做法有落差需協助</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function resolveRN(id, escalate) {
+      const idx = state.rnQueue.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const item = state.rnQueue.splice(idx, 1)[0];
+      if (!state.rnQueue.some((x) => x.isFall)) state.fallAlert = false;
+
+      if (escalate) {
+        state.rnRed = true;
+        showToast('已開啟全案家安全提醒並同步通知團隊', 'danger');
+      } else {
+        if (!state.spotRed) state.rnRed = false;
+        state.rnArchive.unshift({ id: 'res-' + Date.now(), time: nowTimeStr(), sender: '護理師已確認結案', note: item.note });
+        showToast('已完成確認並歸檔');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function clearRed() {
+      state.rnRed = false;
+      state.spotRed = false;
+      state.fallAlert = false;
+      saveState();
+      renderAll();
+      showToast('已解除安全提醒，恢復正常同步狀態');
+    }
+
+    function doSpotCheck(ok, role) {
+      state.spotTotal += 1;
+      if (ok) {
+        state.spotPass += 1;
+        if (role === 'PT') state.ptLastCheck = `移位操作正確・剛剛（${nowTimeStr()}）`;
+        showToast('已記錄現場實作正確');
+      } else {
+        state.spotRed = true;
+        if (role === 'PT') state.ptLastCheck = `移位操作需調整・剛剛（${nowTimeStr()}）`;
+        showToast('已標記現場做法有落差，並開啟安全提醒', 'danger');
+      }
+      saveState();
+      renderAll();
+    }
+
+    /* 物理治療師林○○ */
+    function buildPT() {
+      const overdue = state.ptDays > 90;
+      const rate = Math.round((state.spotPass / state.spotTotal) * 100);
+      return `
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="pill pill-brand">復能治療小組</span>
+            <span class="pill pill-neutral">移位與防跌・90 天週期</span>
+          </div>
+          <div style="padding:12px 14px;border-radius:14px;font-size:14px;font-weight:700;${overdue ? 'background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--warn);' : 'background:var(--ok-soft);border:1px solid var(--ok-border);color:var(--ok);'}">
+            ${overdue ? `距上次檢視已 ${state.ptDays} 天，建議確認目前移位方式是否仍適用` : `移位與防跌標準有效中（${state.ptDays} 天前已確認）`}
+          </div>
+          <button type="button" class="btn ${overdue ? 'btn-brand' : 'btn-soft'} btn-block" onclick="refreshPT()">
+            確認標準仍適用（重新起算 90 天）
+          </button>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:11px;">
+          <div style="font-size:15px;font-weight:800;">最近現場實作：${esc(state.ptLastCheck)}</div>
+          <div style="font-size:13px;color:var(--ink-light);">本案家累計實作正確率：<strong>${rate}%（${state.spotPass} / ${state.spotTotal} 次）</strong></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-ok" style="min-height:44px;font-size:14px;" onclick="doSpotCheck(true, 'PT')">移位操作正確</button>
+            <button type="button" class="btn btn-danger" style="min-height:44px;font-size:14px;" onclick="doSpotCheck(false, 'PT')">移位需要調整</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshPT() {
+      state.ptDays = 0;
+      saveState();
+      renderAll();
+      showToast('已確認防跌標準仍適用，重設 90 天週期');
+    }
+
+    /* =====================================================================
+       視角 3 渲染：機構督導總覽
+       ===================================================================== */
+    function renderAdmin() {
+      const rate = Math.round((state.spotPass / state.spotTotal) * 100);
+      document.getElementById('admin-kpi-grid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">案家線上確認一致率</div>
+          <div class="kpi-value" style="color:var(--brand);">${state.quizDone ? '100%' : '75%'}</div>
+          <div class="kpi-desc">與現場實作抽查分開計算，真實掌握理解度</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">現場實作抽查正確率</div>
+          <div class="kpi-value" style="color:${rate < 85 ? 'var(--danger)' : 'var(--ok)'};">${rate}%</div>
+          <div class="kpi-desc">累計訪視確認 ${state.spotPass} / ${state.spotTotal} 次</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">王伯伯家本月互動累計</div>
+          <div class="kpi-value" style="font-size:22px;padding-top:4px;">語音交班 ${state.voiceCount} 次</div>
+          <div class="kpi-desc">說明書查閱 ${state.viewCount} 次｜重點確認 ${state.highRiskAck} 次</div>
+        </div>
+      `;
+
+      let status0892 = '<span class="pill pill-ok">同步良好</span>';
+      if (state.fallAlert) status0892 = '<span class="pill pill-danger pulse-alert">跌倒待確認</span>';
+      else if (state.rnRed || state.spotRed) status0892 = '<span class="pill pill-danger">需協助確認</span>';
+
+      const ptTag = state.ptDays > 90
+        ? `<span class="pill pill-warn">防跌 ${state.ptDays}/90天</span>`
+        : `<span class="pill pill-ok">防跌 ${state.ptDays}/90天</span>`;
+
+      document.getElementById('admin-household-tbody').innerHTML = `
+        <tr style="background:#F7FAF8;">
+          <td><strong>王伯伯家（#0892）</strong><br><span class="pill pill-brand" style="font-size:11px;margin-top:4px;">即時連動・4 項核心</span></td>
+          <td>${status0892}</td>
+          <td>線上確認：<strong>${state.quizDone ? '100%' : '75%'}</strong><br>現場實作：<strong>${rate}%（${state.spotPass}/${state.spotTotal}）</strong></td>
+          <td style="display:flex;flex-wrap:wrap;gap:5px;">
+            <span class="pill pill-ok">管路 ${state.tubeDays}/14天</span>
+            <span class="pill pill-ok">吞嚥 ${state.swallowDays}/30天</span>
+            ${ptTag}
+          </td>
+          <td>語音 ${state.voiceCount} 次・查閱 ${state.viewCount} 次<br><span style="color:var(--ink-light);">日常留話歸檔 ${state.autoArchivedCount} 則</span></td>
+        </tr>
+        <tr>
+          <td><strong>李奶奶家（#0845）</strong><br><span style="font-size:12px;color:var(--ink-light);">3 項核心</span></td>
+          <td><span class="pill pill-ok">同步良好</span></td>
+          <td>線上確認：<strong>100%</strong><br>現場實作：<strong>92%（11/12）</strong></td>
+          <td style="display:flex;flex-wrap:wrap;gap:5px;"><span class="pill pill-ok">管路 4/14天</span><span class="pill pill-ok">防跌 22/90天</span></td>
+          <td>語音 36 次・查閱 94 次</td>
+        </tr>
+        <tr>
+          <td><strong>張爺爺家（#0911）</strong><br><span style="font-size:12px;color:var(--ink-light);">5 項核心</span></td>
+          <td><span class="pill pill-ok">同步良好</span></td>
+          <td>線上確認：<strong>95%</strong><br>現場實作：<strong>86%（12/14）</strong></td>
+          <td style="display:flex;flex-wrap:wrap;gap:5px;"><span class="pill pill-ok">吞嚥 18/30天</span><span class="pill pill-ok">防跌 41/90天</span></td>
+          <td>語音 52 次・查閱 141 次</td>
+        </tr>
+      `;
+    }
+
+    /* 案家入口與權限彈窗 */
+    function openStaffSettings() {
+      renderEntryDetail();
+      openModal('modal-staff-settings');
+    }
+
+    function setEntry(m) {
+      state.entryMode = m;
+      saveState();
+      renderEntryDetail();
+    }
+
+    function approveSub() {
+      state.subApproved = true;
+      saveState();
+      renderEntryDetail();
+      showToast('督導已核准 24 小時代班權限');
+    }
+
+    function renderEntryDetail() {
+      ['qr', 'line', 'sub'].forEach((m) => {
+        const b = document.getElementById(`ent-${m}`);
+        b.style.borderColor = state.entryMode === m ? 'var(--brand)' : 'var(--border-strong)';
+        b.style.background = state.entryMode === m ? 'var(--brand-soft)' : '#fff';
+        b.style.color = state.entryMode === m ? 'var(--brand-dark)' : 'var(--ink)';
+      });
+      const box = document.getElementById('entry-detail');
+      if (state.entryMode === 'qr') {
+        box.innerHTML = '<strong>冰箱防水 QR 貼紙：</strong>到宅掃碼即可打開今日照顧重點，不需重新登入。';
+      } else if (state.entryMode === 'line') {
+        box.innerHTML = '<strong>LINE 機構選單：</strong>若貼紙脫落，可從機構官方帳號「我服務的案家」直接進入。';
+      } else {
+        box.innerHTML = state.subApproved
+          ? '<strong style="color:var(--ok);">督導已核准臨時支援 24 小時權限（到期自動失效）。</strong>'
+          : '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span><strong>臨時支援代班：</strong>輸入案家代號後，須由督導核准限時 24 小時存取。</span><button type="button" class="btn btn-brand" style="min-height:36px;font-size:13px;padding:6px 12px;" onclick="approveSub()">核准 24hr 授權</button></div>';
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function backdropClose(e, id) { if (e.target && e.target.id === id) closeModal(id); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyUrlParams();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
